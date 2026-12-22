@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Secret Santa unwrap</title>
+<meta name="claude:search" content="A Secret Santa reveal page. A player pastes the private code they were sent and taps a wrapped gift box, which unwraps with confetti to show who they are buying for, with the budget and exchange day. Festive pine-green page with a red and gold gift box.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--pine:#123a2b;--card:light-dark(#ffffff,#0f281e);--ink:light-dark(#1d1d1b,#f2eee4);--mut:light-dark(#5d5f58,#b4c1b8);--line:light-dark(#e3dfd4,#2a4a3d);--fld:light-dark(#f6f4ee,#143426);--red:#d7263d;--gold:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pine);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:700}
+button,input,textarea{font:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 8px;overflow:hidden;text-align:center}
+header::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#ffffff90,transparent),radial-gradient(3px 3px at 120px 80px,#ffffff70,transparent),radial-gradient(2px 2px at 200px 150px,#ffffff80,transparent),radial-gradient(3px 3px at 70px 190px,#ffffff60,transparent);background-size:240px 220px;animation:snow 16s linear infinite}
+@keyframes snow{to{background-position:40px 220px}}
+.wrap{max-width:620px;margin:0 auto;position:relative}
+header h1{font-size:clamp(34px,6vw,52px)}
+header p{margin:10px auto 0;font-size:17px;color:#dfeae3;max-width:46ch}
+</style>
+<header><div class="wrap">
+  <h1>Secret Santa</h1>
+  <p>Paste the code you were sent and unwrap who you're buying for. Only you will see it.</p>
+</div></header>
+
+<style>
+main{max-width:620px;margin:0 auto;padding:20px max(5vw,16px) 48px}
+.card{background:var(--card);border-radius:22px;padding:clamp(20px,4vw,32px)}
+.gift{width:min(240px,66%);margin:0 auto 8px;display:block}
+.gift svg,.giftbtn svg{width:100%;height:auto;display:block;overflow:visible}
+label{display:block;font-weight:700;margin:4px 0 6px}
+textarea{width:100%;background:var(--fld);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;resize:vertical}
+.err{color:var(--red);font-weight:700;margin:8px 0 0}
+.err:empty{display:none}
+.red{background:var(--red);color:#fff}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.go{width:100%;margin-top:18px;font-size:18px;min-height:52px}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0;text-align:center}
+</style>
+<main>
+  <section class="card" aria-label="Unwrap your Secret Santa">
+    <div class="gift" id="giftPic"></div>
+    <label for="code">Your secret code</label>
+    <textarea id="code" rows="3" placeholder="SANTA-…" autocomplete="off" spellcheck="false"></textarea>
+    <p id="codeErr" class="err" role="alert"></p>
+    <button id="unwrap" class="red go">Unwrap my gift</button>
+    <p class="note">Tip: you can paste the whole message, not just the code. Unwrap it somewhere nobody can see your screen.</p>
+  </section>
+</main>
+
+<style>
+#ov{position:fixed;inset:0;z-index:10;background:rgba(6,24,17,.94);display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet{position:relative;z-index:1;background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(20px,4vw,32px);width:min(460px,100%);text-align:center}
+#ovKick{font-family:Fredoka,Nunito,sans-serif;font-size:22px;font-weight:700;margin:0 0 6px}
+.giftbtn{background:none;padding:0;width:min(250px,76%);margin:4px auto 0;display:block;min-height:0}
+.giftbtn:not(.open) svg{animation:wig 2.8s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wig{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-4deg)}92%{transform:rotate(4deg)}96%{transform:rotate(-2deg)}}
+.lid{transform-box:fill-box;transform-origin:center;transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .7s}
+.open .lid{transform:translate(50px,-80px) rotate(30deg);opacity:0}
+.box{transition:opacity .6s .3s}
+.open .box{opacity:.18}
+#ovRes{animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#ovRes p{margin:0}
+#ovName{font-size:clamp(36px,9vw,48px);color:var(--red);margin:6px 0 8px;overflow-wrap:anywhere}
+#ovMeta{color:var(--mut)}
+#ovHint{font-weight:700;color:var(--mut)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#fx i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){#fx{display:none}}
+</style>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Secret Santa reveal" hidden>
+  <div class="sheet">
+    <p id="ovKick"></p>
+    <button id="giftBtn" class="giftbtn" aria-label="Unwrap the gift"></button>
+    <p id="ovHint">Tap the gift to unwrap it</p>
+    <div id="ovRes" hidden>
+      <p>You're the Secret Santa for</p>
+      <h2 id="ovName"></h2>
+      <p id="ovMeta"></p>
+    </div>
+    <button id="ovClose" class="ghost go">Hide it</button>
+  </div>
+  <div id="fx"></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let cur=null,lastFocus=null;
+const GIFT=`<svg viewBox="0 0 200 190" aria-hidden="true"><ellipse cx="100" cy="180" rx="80" ry="8" fill="#00000055"/><g class="box"><rect x="34" y="92" width="132" height="86" rx="6" fill="#d7263d"/><rect x="130" y="92" width="36" height="86" rx="6" fill="#a91b2f"/><rect x="130" y="92" width="10" height="86" fill="#a91b2f"/><rect x="89" y="92" width="22" height="86" fill="#f2c14e"/><rect x="104" y="92" width="7" height="86" fill="#d9a634"/><rect x="34" y="92" width="132" height="9" fill="#00000030"/></g><g class="lid"><rect x="26" y="70" width="148" height="28" rx="6" fill="#e8384f"/><rect x="140" y="70" width="34" height="28" rx="6" fill="#b81f35"/><rect x="140" y="70" width="10" height="28" fill="#b81f35"/><rect x="30" y="72" width="104" height="5" rx="2.5" fill="#ff7b8b"/><rect x="87" y="70" width="26" height="28" fill="#f2c14e"/><rect x="105" y="70" width="8" height="28" fill="#d9a634"/><path d="M100 70C82 38 50 42 58 60C64 74 86 73 100 70Z" fill="#f2c14e"/><path d="M100 70C118 38 150 42 142 60C136 74 114 73 100 70Z" fill="#dfa733"/><path d="M100 70C90 52 72 52 70 58" fill="none" stroke="#c9922a" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="68" r="9" fill="#ffd66b"/><circle cx="97" cy="65" r="3" fill="#fff3c4"/></g></svg>`;
+$('giftPic').innerHTML=GIFT;$('giftBtn').innerHTML=GIFT;
+
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+
+/* unscramble codes made by the organiser page */
+const KEY=[...'hush-santa-is-watching'].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261);
+const stream=seed=>{let a=seed|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return (t^t>>>14)&255}};
+const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+function decode(txt){
+  const m=String(txt).match(/SANTA-([A-Za-z0-9_-]+)/);if(!m)return null;
+  try{
+    const u=unb64(m[1]);if(u.length<5)return null;
+    const n=u[0]<<8|u[1];const r=stream(KEY^Math.imul(n,2654435761));const b=[];let sum=7;
+    for(let i=2;i<u.length-1;i++){const x=u[i]^r();sum=(sum*31+x)&255;b.push(x)}
+    if((u[u.length-1]^r())!==sum)return null;
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(b)));
+  }catch(e){return null}
+}
+
+function confetti(){
+  const cols=['#d7263d','#f2c14e','#ffffff','#2fa36b','#ff8fa3'];
+  $('fx').innerHTML=Array.from({length:44},()=>`<i style="left:${rnd(100)}%;background:${cols[rnd(5)]};--x:${rnd(160)-80}px;--r:${rnd(720)}deg;animation-duration:${1.6+rnd(14)/10}s;animation-delay:${rnd(40)/100}s"></i>`).join('');
+  setTimeout(()=>{$('fx').innerHTML=''},3800);
+}
+function closeOv(){$('ov').hidden=true;document.body.style.overflow='';$('ovName').textContent='';$('ovMeta').textContent='';$('fx').innerHTML='';cur=null;lastFocus?.focus?.()}
+
+$('unwrap').addEventListener('click',()=>{
+  const o=decode($('code').value);
+  if(!o||!o.g||!o.r){$('codeErr').textContent='That code doesn\u2019t look right. Copy the whole code, starting with SANTA-';return}
+  $('codeErr').textContent='';cur=o;lastFocus=document.activeElement;
+  $('ov').hidden=false;document.body.style.overflow='hidden';
+  $('giftBtn').classList.remove('open');$('ovRes').hidden=true;$('ovHint').hidden=false;
+  $('ovKick').textContent=`For ${o.g}'s eyes only`;
+  $('giftBtn').focus();
+});
+$('giftBtn').addEventListener('click',()=>{
+  if(!cur||$('giftBtn').classList.contains('open'))return;
+  $('giftBtn').classList.add('open');$('ovHint').hidden=true;
+  setTimeout(()=>{
+    if(!cur)return;
+    $('ovName').textContent=cur.r;
+    $('ovMeta').textContent=[cur.e,cur.b&&`Budget: ${cur.b}`,cur.d&&`Exchange: ${cur.d}`].filter(Boolean).join(' · ');
+    $('ovRes').hidden=false;confetti();
+  },420);
+});
+$('ovClose').addEventListener('click',closeOv);
+$('code').addEventListener('input',()=>{$('codeErr').textContent=''});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
+}
+</script>
+</body>
+</html>
